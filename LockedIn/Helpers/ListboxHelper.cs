@@ -1,4 +1,5 @@
 ﻿using LockedIn.Data;
+using LockedIn.Models;
 using System;
 using System.Data;
 using System.Data.SqlClient;
@@ -114,25 +115,31 @@ namespace LockedIn.Helpers
         }
 
 
-        public static void PopulatePrisonersUpcomingJobs(RichTextBox richTextBox)
+        public static void PopulatePrisonersUpcomingJobs(RichTextBox richTextBox, Prisoner p)
         {
             try
             {
                 using (SqlConnection conn = new SqlConnection(constr))
                 {
                     conn.Open();
-
-                    // SQL query to get upcoming or incomplete jobs for the logged-in employer
-                    string sql = @"SELECT JobID, JobName, StartDate, EndDate, JobLocation, PrisonersNeeded, 
-                          CASE WHEN StartDate > GETDATE() THEN 'Upcoming' 
-                               WHEN Completed = 0 THEN 'In Progress' 
+                    // SQL query to get upcoming or incomplete jobs for the specific prisoner
+                    // Only shows jobs where the prisoner applied and was accepted
+                    string sql = @"SELECT j.JobID, j.JobName, j.StartDate, j.EndDate, j.JobLocation, j.PrisonersNeeded, 
+                          CASE WHEN j.StartDate > GETDATE() THEN 'Upcoming' 
+                               WHEN j.Completed = 0 THEN 'In Progress' 
                                ELSE 'Unknown' END as Status
-                          FROM JOB 
-                          WHERE (StartDate > GETDATE() OR Completed = 0)
-                          ORDER BY StartDate";
+                          FROM JOB j
+                          INNER JOIN PRISONER_ON_JOB poj ON j.JobID = poj.JobID
+                          WHERE poj.PrisonerID = @PrisonerID 
+                          AND poj.[Accepted/Rejeced] = 1  -- 1 means accepted
+                          AND (j.StartDate > GETDATE() OR j.Completed = 0)
+                          ORDER BY j.StartDate";
 
                     using (SqlCommand comm = new SqlCommand(sql, conn))
                     {
+                        // Add parameter for prisoner ID
+                        comm.Parameters.AddWithValue("@PrisonerID", p.PrisonerID);
+
                         SqlDataAdapter adapter = new SqlDataAdapter(comm);
                         DataTable jobsTable = new DataTable();
                         adapter.Fill(jobsTable);
@@ -148,7 +155,7 @@ namespace LockedIn.Helpers
                         else
                         {
                             // Add a message if no jobs found
-                            richTextBox.Text = "No upcoming or incomplete jobs found.";
+                            richTextBox.Text = "No accepted upcoming or incomplete jobs found for this prisoner.";
                             richTextBox.ForeColor = Color.Gray;
                         }
                     }
@@ -156,7 +163,7 @@ namespace LockedIn.Helpers
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error loading jobs: " + ex.Message);
+                MessageBox.Show("Error loading prisoner jobs: " + ex.Message);
             }
         }
 

@@ -173,7 +173,7 @@ namespace LockedIn
                         
 
                         // Refresh the upcoming jobs display
-                        ListboxHelper.PopulatePrisonersUpcomingJobs(redDisplay);
+                        ListboxHelper.PopulatePrisonersUpcomingJobs(redDisplay, thisPrisoner);
 
                         // 🔽 CLEAR LISTBOX SELECTIONS HERE 🔽
                         lstAFJskillsRequired.ClearSelected();
@@ -204,7 +204,7 @@ namespace LockedIn
         {
             if (tcPrisoner.SelectedIndex == 0)
             {
-                ListboxHelper.PopulatePrisonersUpcomingJobs(redDisplay);
+                ListboxHelper.PopulatePrisonersUpcomingJobs(redDisplay, thisPrisoner);
             }
             else if (tcPrisoner.SelectedIndex == 1)
             {
@@ -242,7 +242,7 @@ namespace LockedIn
             //frmLogIn loginForm = new frmLogIn();                                         
             thisPrisoner = PrisonerManager.LoadPrisoner(SessionData.LoggedInPrisonerID);
             SetJobApplicationControls();
-            ListboxHelper.PopulatePrisonersUpcomingJobs(redDisplay);
+            ListboxHelper.PopulatePrisonersUpcomingJobs(redDisplay, thisPrisoner);
             //Tab control 
             tcPrisoner.Appearance = TabAppearance.FlatButtons;
             tcPrisoner.ItemSize = new Size(0, 1);
