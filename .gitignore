@@ -1,0 +1,12 @@
+*.cache
+*.db-shm
+*.db-wal
+*.vsidx
+*.vsidx
+*.suo
+*.json
+*.db
+*.exe
+*.pdb
+*.mdf
+*.ldf
